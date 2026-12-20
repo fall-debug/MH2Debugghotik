@@ -1,0 +1,30 @@
+name: Build MH2Debuggothik_v0.01 ASI
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup MSVC (32-bit x86)
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Compile MH2Debuggothik_v0.01.asi
+        run: |
+          cl.exe /nologo /O2 /MT /LD /EHsc /DUNICODE /D_UNICODE /D_WIN32_WINNT=0x0601 dllmain.cpp /Fe:MH2Debuggothik_v0.01.asi /link user32.lib gdi32.lib d3d9.lib psapi.lib
+
+      - name: Upload ASI Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MH2Debuggothik_v0.01
+          path: MH2Debuggothik_v0.01.asi
+          
